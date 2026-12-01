@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#153d35">
+  <title>Yurt ve Yemekhane Sorun Günlüğü</title>
+  <link rel="stylesheet" href="./style.css">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./ikon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./ikon-192.png">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <header class="mast">
+    <div class="wrap hero">
+      <img src="./ikon.svg" alt="" width="64" height="64">
+      <div>
+        <h1>Yurt ve Yemekhane Sorun Günlüğü</h1>
+        <p>Sorunları tarihleriyle kaydet, tekrarları gör ve dilekçe taslağı hazırla.</p>
+        <p><strong>Hukuki danışmanlık değildir.</strong></p>
+      </div>
+    </div>
+  </header>
+  <nav class="wrap navigation" aria-label="Bölümler">
+    <a href="#kayit">Kayıt ekle</a><a href="#gunluk">Günlük</a><a href="#ozet">Özet</a><a href="#dilekce">Dilekçe</a><a href="#ayarlar">Ayarlar</a>
+  </nav>
+  <main class="wrap">
+    <div class="grid">
+      <section class="panel" id="kayit">
+        <h2 id="form-title">Sorun kaydet</h2>
+        <form id="record-form">
+          <div class="fields">
+            <label>Tarih<input name="date" type="date" required></label>
+            <label>Saat (isteğe bağlı)<input name="time" type="time"></label>
+            <label>Kategori<select name="category" required></select></label>
+            <label>Etki<select name="impact" required></select></label>
+          </div>
+          <p id="suggestion" role="status"></p>
+          <label>Yer<input name="place" maxlength="160" required placeholder="A Blok duşları"></label>
+          <label>Açıklama<textarea name="description" maxlength="1000" rows="4" required aria-describedby="name-warning"></textarea></label>
+          <p id="name-warning" class="warning" role="status"></p>
+          <label>Kanıt notu (isteğe bağlı)<input name="evidence" maxlength="240" placeholder="Fotoğraf: IMG_2041"></label>
+          <div class="actions"><button id="save-record">Kaydet</button><button type="button" class="secondary" id="cancel-edit" hidden>İptal</button></div>
+        </form>
+      </section>
+      <section class="panel" id="ayarlar">
+        <h2>Ayarlar ve dosyalar</h2>
+        <form id="settings">
+          <label>Yurt türü<select name="type"><option>KYK</option><option>Özel</option></select></label>
+          <label>Yurt adı<input name="dorm" maxlength="120" placeholder="Yurdun adı"></label>
+          <label class="check"><input type="checkbox" name="persist"> Bu cihazda sakla</label>
+        </form>
+        <p>Günlüğün tarayıcında kalır. Saklamayı açarsan kayıtlar ve yurt ayarları bu cihazda tutulur. Dilekçedeki ad ve adres saklanmaz.</p>
+        <div class="actions"><button class="secondary" id="sample">Örnek doldur</button><button class="secondary" id="erase">Verilerimi sil</button></div>
+        <h3>Grup günlüğü</h3>
+        <p>Dışa aktarılan dosyada ad ve adres alanı yoktur. Dosya kayıt metinlerini içerir. Açıklamalara başka öğrencilerin adlarını yazma.</p>
+        <div class="actions"><button class="secondary" id="export">Dışa aktar</button></div>
+        <div class="actions" id="export-parts"></div>
+        <label>JSON içe aktar ve birleştir<input id="import" type="file" accept=".json,application/json" multiple></label>
+        <p>Dosya başına 2 MB, birleştirilmiş günlükte en fazla 5.000 kayıt.</p>
+        <p id="import-status" role="status"></p>
+      </section>
+    </div>
+    <p id="status" role="status"></p>
+    <section class="panel" id="gunluk">
+      <h2>Günlük</h2>
+      <form id="filters" class="fields filters">
+        <label>Kategori<select name="category"></select></label>
+        <label>Başlangıç<input type="date" name="from"></label>
+        <label>Bitiş<input type="date" name="to"></label>
+        <label>Yer<input name="place" maxlength="160"></label>
+      </form>
+      <div class="actions"><button class="secondary" id="select-visible">Görünenleri seç</button><button class="secondary" id="clear-selection">Seçimi temizle</button><a href="#dilekce">Dilekçeye git</a></div>
+      <p id="selection-status" role="status"></p>
+      <ul id="records" class="cards"></ul>
+    </section>
+    <section class="panel" id="ozet">
+      <h2>Günlük özeti</h2>
+      <div class="grid">
+        <div><h3>Kategoriye göre</h3><ul class="counts" id="category-counts"></ul></div>
+        <div><h3>Haftalık sayım</h3><div id="weekly"></div></div>
+      </div>
+      <h3>Tekrarlayan sorunlar</h3>
+      <div id="recurring"></div>
+    </section>
+    <section class="panel" id="dilekce">
+      <h2>Dilekçe taslağı</h2>
+      <form id="petition-form">
+        <label>Konu<input name="subject" maxlength="160" placeholder="Yurtta yaşanan sorunlar hakkında"></label>
+        <label>Hazır talep<select name="preset"></select></label>
+        <label>Talep<textarea name="request" maxlength="1000" rows="3"></textarea></label>
+        <div class="fields">
+          <label>Tarih<input name="date" type="date" required></label>
+          <label>Ad soyad (isteğe bağlı)<input name="name" maxlength="120" autocomplete="off"></label>
+          <label>Adres (isteğe bağlı)<textarea name="address" maxlength="400" rows="2" autocomplete="off"></textarea></label>
+          <label class="check"><input name="group" type="checkbox"> Toplu dilekçe</label>
+          <label id="rows-label" hidden>İmza satırı sayısı<input name="signatures" type="number" min="1" max="100" value="3" required></label>
+        </div>
+      </form>
+      <details id="legal">
+        <summary>KYK başvuruları ve 3071 sayılı Kanun</summary>
+        <ul>
+          <li>m.2, kanunun idari makamlara yapılan başvuruları kapsadığını belirtir.</li>
+          <li>m.3 uyarınca Türk vatandaşları kendileriyle veya kamu ile ilgili dilek ve şikâyetler için yetkili makamlara yazıyla başvurabilir. Türkiye’de ikamet eden yabancılar karşılıklılık esası gözetilerek ve dilekçe Türkçe yazıldığında bu haktan yararlanabilir.</li>
+          <li>m.4 uyarınca ad soyad, imza ve iş veya ikametgâh adresi bulunmalıdır.</li>
+          <li>m.6 uyarınca belli bir konu içermeyen, yargı mercilerinin görevine giren veya m.4 şartlarını taşımayan dilekçeler incelenemez.</li>
+          <li>m.7 uyarınca sonuç veya işlemin safahatı hakkında en geç otuz gün içinde gerekçeli cevap verilir.</li>
+        </ul>
+        <p><a href="https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=3071&amp;MevzuatTur=1&amp;MevzuatTertip=5">3071 sayılı Kanun</a> · <a href="https://www.cimer.gov.tr">CİMER</a></p>
+      </details>
+      <div class="actions">
+        <button id="copy">Kopyala</button><button id="download" class="secondary">.txt indir</button><button id="print" class="secondary">Yazdır</button>
+      </div>
+      <p id="petition-status" role="status"></p>
+      <label id="copy-fallback" hidden>Dilekçeyi elle kopyala<textarea readonly rows="6"></textarea></label>
+      <pre id="preview" class="preview" aria-label="Dilekçe önizlemesi"></pre>
+      <ul id="petition-notes" class="notes" aria-label="Dilekçe notları"></ul>
+      <div id="tracking" class="actions"><label>Başvuru tarihi<input id="submitted" type="date"></label><button id="ics" class="secondary">30. gün hatırlatıcısını indir (.ics)</button></div>
+    </section>
+    <section class="panel" id="claude">
+      <h2>Claude ile isteğe bağlı taslak desteği</h2>
+      <p>Seçili kayıtların tarih, kategori, yer, açıklama, etki ve kayıt numarası isteme eklenir. Kayıt metinlerini kontrol et. İstemi Claude’a kendi hesabından yapıştır, ardından yanıtı buraya getir.</p>
+      <button id="open-claude">Claude’da aç</button>
+      <label id="prompt-label" hidden>Hazır istem<textarea id="prompt" readonly rows="6"></textarea></label>
+      <p><a href="https://claude.ai/new" target="_blank" rel="noopener">Claude sekmesini aç</a></p>
+      <label>Claude’un yanıtını yapıştır<textarea id="response" maxlength="100000" rows="5"></textarea></label>
+      <div class="actions"><button id="validate" class="secondary">Yanıtı doğrula</button><button id="add-paragraph" disabled>Paragrafı dilekçeye ekle</button><button id="remove-paragraph" class="secondary" hidden>Paragrafı çıkar</button></div>
+      <p id="claude-status" role="status"></p>
+      <div id="claude-result"></div>
+    </section>
+  </main>
+  <footer class="wrap"><p>Sayfa bir kez açıldıktan sonra çevrimdışı da çalışır.</p><a href="https://oguzhankaygin.github.io/ogrenci-proje-baslangic/#araclar">Diğer ücretsiz öğrenci araçları</a></footer>
+</body>
+</html>
