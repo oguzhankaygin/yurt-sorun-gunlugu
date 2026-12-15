@@ -44,7 +44,7 @@ test('worker PNG dosyaları yokken kurulur ve aynı köken GET için ağ/önbell
         put: async (request, value) => calls.push([request.url, value]),
         match: async (request, { ignoreSearch }) => ignoreSearch ? request.url.split('?')[0] : null,
       }),
-      keys: async () => ['yurt-sorun-gunlugu-v0', 'yurt-sorun-gunlugu-v1', 'başka'],
+      keys: async () => ['yurt-sorun-gunlugu-v1', 'yurt-sorun-gunlugu-v2', 'başka'],
       delete: async name => calls.push(name),
     },
     fetch: async request => {
@@ -59,7 +59,7 @@ test('worker PNG dosyaları yokken kurulur ve aynı köken GET için ağ/önbell
     events[event]({ waitUntil: work => { pending = work; } });
     await pending;
   }
-  assert.deepEqual(calls.splice(0), [...list.filter(file => !pngs.includes(file.slice(2))), 'yurt-sorun-gunlugu-v0']);
+  assert.deepEqual(calls.splice(0), [...list.filter(file => !pngs.includes(file.slice(2))), 'yurt-sorun-gunlugu-v1']);
   const request = { url: origin + '/app.js?q=1', method: 'GET' };
   const fetchEvent = req => {
     let pending;

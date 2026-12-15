@@ -109,3 +109,17 @@ test('kategori önerisi yaygın yurt sorunlarını doğru sınıflar', async () 
   assert.equal(suggestCategory('İnternetten sürekli düşüyoruz'), 'İnternet');
   assert.equal(suggestCategory('Duşlarda sıcak su yok'.normalize('NFD')), 'Isınma/sıcak su');
 });
+
+test('yurtlarda sık yazılan sorunlar doğru kategoriye önerilir', async () => {
+  const { suggestCategory } = await import('../docs/lib/journal.js');
+  for (const [text, category] of [
+    ['Üst kattan sürekli ses geliyor', 'Gürültü'], ['Kapı kartı okumuyor', 'Güvenlik'],
+    ['Kamera bozuk, giriş kontrolü yok', 'Güvenlik'], ['Yatakta tahtakurusu', 'Hijyen'],
+    ['Odada hamamböceği gördüm', 'Hijyen'], ['Duvar rutubetli', 'Hijyen'],
+    ['Pencere kapanmıyor, cereyan yapıyor', 'Bakım-onarım'], ['Prizler çalışmıyor', 'Bakım-onarım'],
+    ['Kurutma makinesi bozuk', 'Çamaşırhane'], ['Kahvaltı çok erken bitiyor', 'Yemek'],
+    ['Etüt salonu soğuk', 'Isınma/sıcak su'], ['Sabah duşta su soğuk akıyor', 'Isınma/sıcak su'],
+    ['Yemek soğuktu', 'Yemek'], ['Danışmadaki kişi kaba davrandı', 'Personel/iletişim'],
+  ]) assert.equal(suggestCategory(text), category, text);
+  for (const text of ['Sessiz çalışma odası açılsın', 'Ödevimi bitirdim', 'Su bitti mi']) assert.equal(suggestCategory(text), undefined, text);
+});

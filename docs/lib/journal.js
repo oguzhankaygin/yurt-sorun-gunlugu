@@ -4,16 +4,19 @@ export const maxRecords = 5000;
 export const maxFileSize = 2 * 1024 * 1024;
 export const fold = value => value.normalize('NFC').toLocaleLowerCase('tr');
 const rules = [
-  [2, /(?<!\p{L})(soğuk su|sıcak su|kalorifer|petek|ısınma|ısıtıcı|ısıtma|kombi|üşü)\p{L}*(?!\p{L})/u],
+  [2, /(?<!\p{L})(soğuk su|sıcak su|kalorifer|petek|ısınma|ısıtıcı|ısıtma|kombi|üşü)\p{L}*(?!\p{L})|(?<!\p{L})(?:oda|salon|koridor|banyo|duş|etüt|su)\p{L}{0,4} (?:çok |aşırı |buz gibi )?soğuk|buz gibi/u],
   [3, /(?<!\p{L})(?:elektrik\p{L}*|su|sular|suyu|suyumuz) (?:kes(?:il|inti|ik)|gitti|yok)\p{L}*/u],
   [4, /(?<!\p{L})(w[iı][ -]?f[iı]|internet|modem)(?:imiz|imizde|in|e|i|ten|te|teki|ler|leri)?(?!\p{L})/u],
-  [1, /(?<!\p{L})(böcek|böceğ|küf|kirli|pis(?!uvar)|hamam böceği|fare|koku)\p{L}*/u],
-  [0, /(?<!\p{L})(?:çiğ(?:di|den)?|bayat(?:tı|lamış)?|menü\p{L}*|yemek\p{L}*|yemeğ\p{L}*)(?!\p{L})/u],
-  [8, /(?<!\p{L})çamaşır\p{L}*/u],
-  [5, /(?<!\p{L})(musluk|musluğ|kırık|arıza|bozuk|tıkalı|akıtıyor|sızıntı|asansör)\p{L}*/u],
+  [1, /(?<!\p{L})(\p{L}{0,10}böce[kğ]|küf|kirli|pis(?!uvar)|fare|koku|tahtakurusu|haşere|pire|bit(?:ler|lendi)?(?!\p{L})|rutubet)\p{L}*/u],
+  [0, /(?<!\p{L})(?:çiğ(?:di|den)?|bayat(?:tı|lamış)?|menü\p{L}*|yemek\p{L}*|yemeğ\p{L}*|kahvaltı\p{L}*|kantin\p{L}*|kafeterya\p{L}*)(?!\p{L})/u],
+  [8, /(?<!\p{L})(?:çamaşır|kurutma makine)\p{L}*/u],
+  // Kamera/kapı kartı arızası önce güvenlik sorunudur; genel "bozuk" kuralından önce gelir.
+  [6, /(?<!\p{L})(?:kamera|turnike|kapı kart|giriş kontrol|hırsız|çalındı|yabancı biri)\p{L}*/u],
+  [5, /(?<!\p{L})(musluk|musluğ|kırık|arıza|bozuk|tıkalı|akıtıyor|sızıntı|asansör|priz|ampul|lamba|klima|pencere|cereyan|rutubet)\p{L}*/u],
   [6, /(?<!\p{L})güvenlik\p{L}*/u],
-  [7, /(?<!\p{L})(gürültü|bağırış|yüksek ses|müzik)\p{L}*/u],
-  [9, /(?<!\p{L})(personel|görevli)\p{L}*/u],
+  [7, /(?<!\p{L})(?:(?:gürültü|bağırış|yüksek ses|müzik)\p{L}*|ses(?:ler|i|ten|leri)?(?!\p{L}))/u],
+  [9, /(?<!\p{L})(personel|görevli|danışma|müdür|kaba davran)\p{L}*/u],
+  [5, /(?<!\p{L})\p{L}{1,20}(?:çalışmıyor|yanmıyor|kapanmıyor|açılmıyor)(?!\p{L})/u],
 ];
 export const suggestCategory = value => categories[rules.find(([, rule]) => rule.test(fold(value)))?.[0]];
 export const nameWarning = value => /(?:^|[^\p{L}])\p{Lu}\p{L}+(?:[ \t]+\p{Lu}\p{L}+)?[ \t]+(?:Bey|Hanım|Hoca(?:m)?|Müdür|Öğretmen|Görevli)(?!\p{L})/u.test(value);
