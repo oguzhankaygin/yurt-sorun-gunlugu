@@ -89,8 +89,24 @@ footer { padding-bottom: 2rem; }
 @page { size: A4; margin: 18mm; }
 @media print {
   body, .wrap, #dilekce { background: white; color: black; margin: 0; padding: 0; width: auto; border: 0; }
-  body > :not(main), main > :not(#dilekce), #dilekce > :not(#preview) { display: none !important; }
+  body > :not(main), body:not(.printing-labels) main > :not(#dilekce), #dilekce > :not(#preview) { display: none !important; }
   #preview { background: white; color: black; margin: 0; padding: 0; font-size: 11pt; }
 }
 .notes { margin: .75rem 0 0; padding-left: 1.25rem; font-size: .95rem; }
 .notes li + li { margin-top: .25rem; }
+
+.navigation a, #etiketler :is(button, input, select) { min-height: 44px; font-size: 1rem; }
+#label-list { margin: 0; }
+#label-list li > svg { display: block; width: 100%; height: auto; }
+#label-list .actions { justify-content: center; }
+@media screen {
+  #label-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 1rem; }
+  #label-list li { min-width: 0; max-width: 24rem; border: 1px solid var(--line); border-radius: .6rem; overflow: hidden; }
+}
+@media print {
+  .printing-labels main > :not(#etiketler), .printing-labels #etiketler > :not(#label-list),
+  .printing-labels #label-list .actions { display: none !important; }
+  .printing-labels #etiketler { margin: 0; padding: 0; border: 0; background: white; }
+  #label-list { display: grid; grid-template-columns: repeat(2, 86mm); }
+  #label-list li { break-inside: avoid; outline: .2mm dashed #999; outline-offset: -.2mm; }
+}

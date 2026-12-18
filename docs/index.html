@@ -23,12 +23,13 @@
     </div>
   </header>
   <nav class="wrap navigation" aria-label="Bölümler">
-    <a href="#kayit">Kayıt ekle</a><a href="#gunluk">Günlük</a><a href="#ozet">Özet</a><a href="#dilekce">Dilekçe</a><a href="#ayarlar">Ayarlar</a>
+    <a href="#kayit">Kayıt ekle</a><a href="#gunluk">Günlük</a><a href="#ozet">Özet</a><a href="#dilekce">Dilekçe</a><a href="#etiketler">Cihaz QR etiketleri</a><a href="#ayarlar">Ayarlar</a>
   </nav>
   <main class="wrap">
     <div class="grid">
       <section class="panel" id="kayit">
         <h2 id="form-title">Sorun kaydet</h2>
+        <p id="qr-info" role="status"></p>
         <form id="record-form">
           <div class="fields">
             <label>Tarih<input name="date" type="date" required></label>
@@ -128,6 +129,26 @@
       <div class="actions"><button id="validate" class="secondary">Yanıtı doğrula</button><button id="add-paragraph" disabled>Paragrafı dilekçeye ekle</button><button id="remove-paragraph" class="secondary" hidden>Paragrafı çıkar</button></div>
       <p id="claude-status" role="status"></p>
       <div id="claude-result"></div>
+    </section>
+    <section class="panel" id="etiketler">
+      <h2>Cihaz QR etiketleri</h2>
+      <p>QR kodu okutan kişi sorun formunu cihaz bilgileriyle açar. Kayıt kendi cihazında kalır ve yönetime gönderilmez.</p>
+      <form id="label-form">
+        <div class="fields">
+          <label>Kategori<select name="kategori" required></select></label>
+          <label>Yer<input name="yer" required maxlength="80" placeholder="B Blok 2. kat çamaşırhane"></label>
+          <label>Cihaz<input name="cihaz" required maxlength="60" placeholder="Çamaşır makinesi 3"></label>
+          <label>Kullanım notu (isteğe bağlı)<input name="note" maxlength="160" aria-describedby="note-help"></label>
+        </div>
+        <p class="muted" id="note-help">Not yalnızca etikette görünür. Kişi adı yazma.</p>
+        <div class="actions">
+          <button id="add-label">Etikete ekle</button>
+          <button type="button" class="secondary" id="print-labels" disabled>Yazdır</button>
+        </div>
+        <p>En fazla 12 etiket ekleyebilirsin. Sayfayı yenileyince veya kapatınca liste silinir.</p>
+        <p id="label-status" role="status"></p>
+      </form>
+      <ul class="cards" id="label-list"></ul>
     </section>
   </main>
   <footer class="wrap"><p>Sayfa bir kez açıldıktan sonra çevrimdışı da çalışır.</p><a href="https://oguzhankaygin.github.io/ogrenci-proje-baslangic/#araclar">Diğer ücretsiz öğrenci araçları</a></footer>

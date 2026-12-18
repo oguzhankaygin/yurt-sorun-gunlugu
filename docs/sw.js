@@ -1,6 +1,7 @@
 const prefix = 'yurt-sorun-gunlugu-';
-const cacheName = 'yurt-sorun-gunlugu-v2';
+const cacheName = 'yurt-sorun-gunlugu-v3';
 const siteFiles = [
+  './lib/etiket.js', './lib/label-svg.js', './lib/vendor/qrcode.mjs', './lib/vendor/LICENSE-qrcode.txt',
   './', './index.html', './style.css', './app.js', './lib/journal.js', './lib/petition.js',
   './lib/claude.js', './sw.js', './manifest.webmanifest', './ikon.svg', './ikon-192.png', './ikon-512.png',
 ];

@@ -10,6 +10,7 @@ const list = worker.match(/const siteFiles = \[([\s\S]+?)\];/)[1].match(/'[^']+'
 const pngs = ['ikon-192.png', 'ikon-512.png'];
 
 test('service worker listesi tüm yerel çalışma dosyalarını ve manifest ikonlarını kapsar', () => {
+  for (const file of ['./lib/etiket.js', './lib/label-svg.js', './lib/vendor/qrcode.mjs', './lib/vendor/LICENSE-qrcode.txt']) assert.ok(list.includes(file));
   for (const file of list) {
     const path = new URL(file, docs);
     if (pngs.includes(file.slice(2)) && !existsSync(path)) continue;
@@ -44,7 +45,7 @@ test('worker PNG dosyaları yokken kurulur ve aynı köken GET için ağ/önbell
         put: async (request, value) => calls.push([request.url, value]),
         match: async (request, { ignoreSearch }) => ignoreSearch ? request.url.split('?')[0] : null,
       }),
-      keys: async () => ['yurt-sorun-gunlugu-v1', 'yurt-sorun-gunlugu-v2', 'başka'],
+      keys: async () => ['yurt-sorun-gunlugu-v1', 'yurt-sorun-gunlugu-v2', 'yurt-sorun-gunlugu-v3', 'başka'],
       delete: async name => calls.push(name),
     },
     fetch: async request => {
@@ -59,7 +60,7 @@ test('worker PNG dosyaları yokken kurulur ve aynı köken GET için ağ/önbell
     events[event]({ waitUntil: work => { pending = work; } });
     await pending;
   }
-  assert.deepEqual(calls.splice(0), [...list.filter(file => !pngs.includes(file.slice(2))), 'yurt-sorun-gunlugu-v1']);
+  assert.deepEqual(calls.splice(0), [...list.filter(file => !pngs.includes(file.slice(2))), 'yurt-sorun-gunlugu-v1', 'yurt-sorun-gunlugu-v2']);
   const request = { url: origin + '/app.js?q=1', method: 'GET' };
   const fetchEvent = req => {
     let pending;

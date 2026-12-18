@@ -12,6 +12,16 @@ KYK ve özel yurtlardaki sorunları tarihli kayda dönüştürür, tekrarları g
 
 Arkadaşların günlüklerini JSON olarak dışa aktarıp paylaşabilir. Birden çok dosyayı seçerek birleştir. Dosya başına sınır 2 MB ve günlük kapasitesi 5.000 kayıttır. Aynı kimlik numaralı kayıt yeniden eklenmez.
 
+## Cihaz QR etiketleri
+
+1. **Cihaz QR etiketleri** bölümünde kategoriyi seç. Yeri ve cihaz adını yaz. İstersen kısa bir kullanım notu ekle. Kişi adı yazma.
+2. **Etikete ekle** ile en fazla 12 etiket hazırla. **Yazdır** ile A4 sayfasına altı etiket bas veya **SVG indir** ile tek etiketi kaydet. Liste sayfa yenilenince ya da kapanınca silinir.
+3. Etiketi cihazın yanına yapıştır. QR kodunu okutan öğrenci, açılan formda açıklamayı tamamlayıp **Kaydet** düğmesine basar.
+
+QR kodu tarayıcıda üretilir. Yalnızca sitenin kayıt formu adresini, kategoriyi, yeri ve cihaz adını içerir. Not etikette görünür, QR koduna girmez. Kayıt, kodu okutan kişinin cihazında kalır. Ortak sunucu yoktur. Yönetim kayıtları göremez. Sorunu iletmek için **Dilekçe** bölümünde taslak hazırla ve yönetime ilet.
+
+QR üretimi için Kazuhiko Arase’nin [qrcode-generator 2.0.4](https://github.com/kazuhikoarase/qrcode-generator) kütüphanesi kullanılır ([MIT lisansı](docs/lib/vendor/LICENSE-qrcode.txt)).
+
 ## Gizlilik
 
 Kayıtlar varsayılan olarak yalnızca açık sayfanın belleğinde durur. **Bu cihazda sakla** seçildiğinde günlük ve yurt ayarları tarayıcıda saklanır. **Verilerimi sil** bunları ve açık taslağı temizler. Dilekçeye girilen ad ve adres saklanmaz veya JSON dışa aktarımına ve Claude istemine eklenmez. Açıklamalara ve diğer serbest metin alanlarına kişi adı veya başka kişisel bilgi ekleme. Claude’a yapıştırdığın kayıt metinleri Claude’a gönderilir.

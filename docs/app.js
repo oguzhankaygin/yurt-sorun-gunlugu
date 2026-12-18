@@ -1,3 +1,5 @@
+import { etiketBaglantisi, etiketOku } from './lib/etiket.js';
+import { labelSvg } from './lib/label-svg.js';
 import {
   categories, impacts, maxRecords, localDate, suggestCategory, nameWarning,
   cleanRecord, storageData, exportBatches, mergeJournal, chronological, filterRecords,
@@ -71,6 +73,7 @@ function save() {
 }
 
 function resetRecordForm() {
+  status('qr-info', '');
   recordForm.reset();
   recordForm.elements.date.value = localDate();
   recordForm.elements.impact.value = 'Orta';
@@ -117,6 +120,7 @@ recordForm.addEventListener('submit', event => {
   render();
 });
 function editRecord(record) {
+  status('qr-info', '');
   for (const key of ['date', 'time', 'category', 'place', 'description', 'impact', 'evidence']) {
     recordForm.elements[key].value = record[key];
   }
@@ -461,4 +465,64 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js').catch(() => {
     status('status', 'Çevrimdışı önbellek hazırlanamadı.');
   });
+}
+
+const labelForm = get('label-form');
+const labelList = get('label-list');
+options(labelForm.elements.kategori, categories, 'Kategori seç');
+
+function updateLabels() {
+  const count = labelList.childElementCount;
+  get('add-label').disabled = count >= 12;
+  get('print-labels').disabled = !count;
+  status('label-status', count + ' / 12 etiket');
+}
+
+labelForm.addEventListener('submit', event => {
+  event.preventDefault();
+  if (labelList.childElementCount >= 12) return;
+  const data = read(labelForm);
+  try {
+    const base = location.origin + location.pathname;
+    const url = etiketBaglantisi(base, data);
+    const label = etiketOku(url.slice(base.length));
+    if (!label.yer || !label.cihaz) return status('label-status', 'Yer ve cihaz bilgilerini gir.');
+    const svg = labelSvg(url, { ...label, note: data.note.trim().replace(/\s+/g, ' ') });
+    const item = element('li');
+    const actions = element('div', undefined, 'actions');
+    const saveSvg = element('button', 'SVG indir', 'secondary');
+    const remove = element('button', 'Sil', 'secondary');
+    saveSvg.addEventListener('click', () => download(label.cihaz + '.svg', 'image/svg+xml', new XMLSerializer().serializeToString(svg)));
+    remove.addEventListener('click', () => {
+      item.remove();
+      updateLabels();
+      get('add-label').focus();
+    });
+    actions.append(saveSvg, remove);
+    item.append(svg, actions);
+    labelList.append(item);
+    updateLabels();
+    labelForm.elements.cihaz.select();
+  } catch (error) {
+    status('label-status', error instanceof Error ? error.message : 'QR oluşturulamadı. Metni kısaltmayı dene.');
+  }
+});
+
+click('print-labels', () => {
+  document.body.classList.add('printing-labels');
+  window.print();
+});
+window.addEventListener('afterprint', () => document.body.classList.remove('printing-labels'));
+
+const scanned = etiketOku(location.hash);
+if (scanned) {
+  history.replaceState(history.state, '', location.pathname + location.search);
+  const fields = recordForm.elements;
+  fields.category.value = scanned.kategori ?? '';
+  manualCategory = Boolean(scanned.kategori);
+  fields.place.value = scanned.yer;
+  fields.description.value = scanned.cihaz ? 'Cihaz: ' + scanned.cihaz + ' — ' : '';
+  status('qr-info', 'QR etiketinden açıldı; açıklamayı tamamlayıp kaydet.');
+  fields.description.focus({ preventScroll: true });
+  get('kayit').scrollIntoView();
 }
